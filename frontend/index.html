@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10243a" />
+  <meta name="description" content="BriefMind turns vague project requests into clear, editable, evidence-grounded project briefs." />
+  <title>BriefMind — Project Scope Discovery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="BriefMind home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-name">brief<span>mind</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <button class="nav-item active" id="nav-new"><span class="nav-icon">✳</span><span>New analysis</span><kbd>N</kbd></button>
+      <button class="nav-item" id="nav-recent"><span class="nav-icon">◷</span><span>Recent projects</span></button>
+      <div class="sidebar-divider"></div>
+      <div class="workspace-label recent-label">RECENT ANALYSES</div>
+      <div class="recent-list" id="recent-list"><div class="recent-empty">Your analyses will appear here.</div></div>
+      <div class="sidebar-bottom">
+        <div class="privacy-card"><span class="privacy-icon">⌁</span><div><strong>Human-led scope review</strong><small>Optional AI assist; nothing is auto-approved.</small></div></div>
+        <div class="sidebar-user"><div class="avatar">BM</div><div><strong>Personal workspace</strong><small>Solo edition</small></div><span class="more-dots">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark small"><span></span><span></span><span></span></span><span class="brand-name">brief<span>mind</span></span></div>
+        <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="breadcrumb-current">New analysis</strong></div>
+        <div class="topbar-right"><span class="status-dot"></span><span>System ready</span><span class="topbar-divider"></span><span class="user-chip">VP</span></div>
+      </header>
+
+      <section class="page-content" id="new-view">
+        <div class="hero-row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> PROJECT DISCOVERY, WITHOUT THE GUESSWORK</div>
+            <h1>Make the <em>unclear</em><br class="desktop-break"> impossible to miss.</h1>
+            <p class="hero-copy">Turn a client's rough idea into a brief your team can actually build from. Start with one request. We'll surface what's known, what's vague, and what still needs an answer.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core"><span>BM</span></div><span class="orbit-node node-a">✓</span><span class="orbit-node node-b">?</span><span class="orbit-node node-c">↗</span></div>
+        </div>
+
+        <div class="intake-layout">
+          <section class="panel intake-panel">
+            <div class="panel-heading"><div><span class="step-label">STEP 01</span><h2>Paste the project request</h2><p>Use the client's exact wording. Context is useful; assumptions are not.</p></div><span class="panel-icon">↳</span></div>
+            <label class="field-label" for="request-input">CLIENT REQUEST <span>REQUIRED</span></label>
+            <textarea id="request-input" maxlength="12000" placeholder="Example: Build a modern e-commerce website for my clothing business. Customers should be able to browse products and place orders. We need it completed quickly..." spellcheck="true"></textarea>
+            <div class="textarea-footer"><span id="char-count">0 / 12,000 characters</span><button class="text-button" id="clear-input">Clear text</button></div>
+            <div class="sample-row"><span>TRY A SAMPLE</span><button class="sample-chip" data-sample="Build a modern website for my fitness studio quickly. It should help customers learn about classes and contact us.">Website brief</button><button class="sample-chip" data-sample="Create a mobile app for college students to book campus facilities. It should be simple and secure, and launch in 6 weeks.">Mobile app</button><button class="sample-chip" data-sample="Develop an online store for handmade products with product listings, shopping cart, online payments, order tracking and an admin dashboard. The client will provide product images. Deliver within 8 weeks.">E-commerce</button></div>
+            <div class="intake-actions"><div class="privacy-note"><span>◈</span> Original wording stays visible. Avoid pasting passwords or sensitive data.</div><button class="primary-button" id="analyze-btn"><span>Analyse request</span><span class="button-arrow">↗</span></button></div>
+            <div class="input-error" id="input-error" role="alert"></div>
+          </section>
+          <aside class="side-explainer">
+            <div class="explainer-card accent-card"><div class="explainer-top"><span class="mini-icon">◎</span><span class="mini-tag">EVIDENCE FIRST</span></div><h3>Nothing gets<br>assumed as fact.</h3><p>Every confirmed or unclear item points back to the words that triggered it.</p><div class="evidence-demo"><span class="quote-mark">“</span><span>Build a <mark>modern</mark> website quickly.</span><span class="evidence-status">Unclear</span></div></div>
+            <div class="explainer-card"><div class="explainer-top"><span class="mini-icon green">⌘</span><span class="mini-tag">HUMAN IN CONTROL</span></div><h3>AI suggests.<br>You decide.</h3><p>Review, edit and confirm before anything becomes part of the working brief.</p></div>
+            <div class="small-proof"><span class="proof-dot"></span><span>One request. One clearer starting point.</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page-content results-page hidden" id="results-view">
+        <div class="results-header"><div><div class="eyebrow"><span class="eyebrow-line"></span> ANALYSIS WORKSPACE</div><h1 id="result-title">Project analysis</h1><p id="result-summary">Review confirmed requirements, unresolved decisions and source evidence.</p></div><div class="results-actions"><button class="secondary-button" id="new-analysis-btn">＋ New analysis</button><button class="primary-button compact" id="export-btn">↓ Export brief</button></div></div>
+        <div class="metrics-grid" id="metrics-grid"></div>
+        <div class="view-tabs"><button class="view-tab active" data-tab="overview">Overview <span>01</span></button><button class="view-tab" data-tab="clarifications">Clarification <span id="question-tab-count">00</span></button><button class="view-tab" data-tab="brief">Project brief <span>03</span></button></div>
+
+        <div class="tab-panel active" id="tab-overview">
+          <div class="overview-grid">
+            <section class="panel source-panel"><div class="panel-heading compact-heading"><div><span class="section-overline">SOURCE TRACEABILITY</span><h2>Original request</h2></div><span class="lock-label">◈ PRESERVED</span></div><div class="source-text" id="source-text"></div><div class="source-legend"><span><i class="legend-dot confirmed"></i>Confirmed evidence</span><span><i class="legend-dot unclear"></i>Unclear wording</span></div></section>
+            <section class="panel completeness-panel"><div class="panel-heading compact-heading"><div><span class="section-overline">SCOPE COVERAGE</span><h2>Completeness map</h2></div><span class="info-tooltip" title="Coverage shows whether a topic was specified, not whether the project is ready. Values are not an approval score.">i</span></div><div class="coverage-list" id="coverage-list"></div><div class="coverage-footnote">Coverage is not an approval score. Unresolved items require human review.</div></section>
+          </div>
+          <section class="panel requirements-panel"><div class="panel-heading compact-heading"><div><span class="section-overline">REQUIREMENT DNA</span><h2>What the request actually says</h2><p>Each item includes its classification and source evidence.</p></div><div class="filter-pills" id="filter-pills"><button class="filter-pill active" data-filter="All">All</button><button class="filter-pill" data-filter="Confirmed">Confirmed</button><button class="filter-pill" data-filter="Unclear">Unclear</button><button class="filter-pill" data-filter="Missing">Missing</button></div></div><div class="requirements-list" id="requirements-list"></div></section>
+          <div class="two-col-bottom"><section class="panel vague-panel"><div class="panel-heading compact-heading"><div><span class="section-overline">LANGUAGE SIGNALS</span><h2>Vague terms detected</h2></div><span class="count-bubble" id="vague-count">0</span></div><div id="vague-list" class="vague-list"></div></section><section class="panel map-panel"><div class="panel-heading compact-heading"><div><span class="section-overline">DECISION INTELLIGENCE</span><h2>Dependency map</h2></div><span class="mini-tag">PROPOSED LINKS</span></div><p class="map-intro">Some open decisions may influence others. Review these relationships; they are suggestions, not confirmed project facts.</p><div id="dependency-map" class="dependency-map"></div></section></div>
+          <section class="panel change-panel"><div class="panel-heading compact-heading"><div><span class="section-overline">SCOPE CHANGE LENS</span><h2>What changed after clarification?</h2><p>Review the previous answer, updated answer and affected parts of the draft scope.</p></div><span class="mini-tag">CHANGE HISTORY</span></div><div id="change-history" class="change-history"></div></section>
+        </div>
+
+        <div class="tab-panel" id="tab-clarifications">
+          <div class="section-intro"><div><span class="section-overline">ADAPTIVE CLARIFICATION</span><h2>Resolve the right questions first.</h2><p>Answer on behalf of the client only when you have their response. Otherwise save it as a draft answer.</p></div><div class="open-count" id="open-count">0 open</div></div>
+          <div class="clarification-layout"><section class="question-stack" id="question-stack"></section><aside class="panel clarification-aside"><span class="mini-tag">HOW THIS WORKS</span><h3>Decisions before assumptions.</h3><div class="aside-step"><span>1</span><div><strong>Read the question</strong><p>Questions are prioritised by how much they could block scope definition.</p></div></div><div class="aside-step"><span>2</span><div><strong>Record an answer</strong><p>Your own draft answer is kept separate from client-confirmed information.</p></div></div><div class="aside-step"><span>3</span><div><strong>Confirm the source</strong><p>Only mark client-confirmed when you have actually received that answer.</p></div></div><div class="aside-warning">⚑ Never mark a guess as client-confirmed.</div></aside></div>
+        </div>
+
+        <div class="tab-panel" id="tab-brief">
+          <div class="section-intro"><div><span class="section-overline">EDITABLE DELIVERABLE</span><h2>Project brief draft</h2><p>Only confirmed requirements are treated as confirmed. Unresolved sections stay visible.</p></div><div class="brief-actions"><button class="secondary-button" id="copy-brief-btn">▣ Copy brief</button><button class="primary-button compact" id="save-brief-btn">Save edits</button></div></div>
+          <div class="brief-layout"><section class="panel brief-editor"><div class="brief-doc-head"><span class="doc-label">BRIEFMIND / PROJECT DOCUMENT</span><span class="draft-badge">DRAFT · HUMAN REVIEW REQUIRED</span></div><label class="field-label" for="brief-title">PROJECT TITLE</label><input id="brief-title" class="brief-input title-input" value="Project brief — To be confirmed"/><label class="field-label" for="brief-overview">PROJECT OVERVIEW</label><textarea id="brief-overview" class="brief-textarea"></textarea><label class="field-label" for="brief-objectives">CONFIRMED REQUIREMENTS</label><textarea id="brief-objectives" class="brief-textarea tall"></textarea><label class="field-label" for="brief-constraints">CONSTRAINTS AND TIMELINE</label><textarea id="brief-constraints" class="brief-textarea"></textarea><label class="field-label" for="brief-responsibilities">RESPONSIBILITIES</label><textarea id="brief-responsibilities" class="brief-textarea"></textarea><label class="field-label" for="brief-acceptance">ACCEPTANCE CRITERIA</label><textarea id="brief-acceptance" class="brief-textarea"></textarea><div class="brief-doc-footer">Unresolved details are not silently inferred. Client confirmation is required before scope agreement.</div></section><aside class="brief-side"><section class="panel checklist-panel"><div class="panel-heading compact-heading"><div><span class="section-overline">DELIVERY TRACKER</span><h2>Deliverables checklist</h2></div></div><div id="deliverables-list"></div></section><section class="panel unresolved-panel"><div class="panel-heading compact-heading"><div><span class="section-overline">OPEN ITEMS</span><h2>To be confirmed</h2></div></div><div id="unresolved-list"></div></section><section class="panel client-questions-panel"><div class="panel-heading compact-heading"><div><span class="section-overline">READY TO SEND</span><h2>Client questions</h2></div></div><div id="brief-questions"></div><button class="secondary-button full-width" id="copy-questions-btn">▣ Copy questions</button></section></aside></div>
+        </div>
+      </section>
+
+      <section class="page-content hidden" id="recent-view"><div class="results-header"><div><div class="eyebrow"><span class="eyebrow-line"></span> WORKSPACE HISTORY</div><h1>Recent analyses</h1><p>Reopen a saved project request and continue refining its scope.</p></div><button class="primary-button compact" id="recent-new-btn">＋ New analysis</button></div><div class="history-list panel" id="history-list"></div></section>
+      <footer class="app-footer"><span>BRIEFMIND © 2026</span><span>Evidence-first project discovery</span><span id="engine-label">Evidence-first · Human-reviewed</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="loading-overlay hidden" id="loading-overlay"><div class="loader-card"><div class="loader-orbit"><span></span></div><h3>Reading between the lines.</h3><p>Extracting requirements and checking the evidence...</p><div class="loader-progress"><span></span></div></div></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
