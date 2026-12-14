@@ -1,33 +1,90 @@
-# BriefMind — Round 2 Build
+# BriefMind — CodeAstra India 2026 Round 3 Release Candidate 1.4.0
 
 **Evidence-First Project Brief & Scope Discovery**
 
-BriefMind converts a pasted client project request into an editable project brief. It preserves the original request, labels findings as **Confirmed**, **Unclear** or **Missing**, flags vague language, suggests prioritised clarification questions, maps proposed dependencies between unresolved decisions, and generates a confirmed-only draft brief and deliverables checklist.
+BriefMind turns one pasted client project request into an editable, evidence-backed project brief. It preserves the original request, separates **Confirmed**, **Unclear** and **Missing** information, detects vague wording, exposes missing decisions and helps the user clarify scope without silently turning assumptions into requirements.
 
-## What is implemented
+> **Round 2 baseline disclosure:** This is the CodeAstra Round 3 continuation of the BriefMind project submitted in CodeAstra Rounds 1 and 2. The Round 2 source is the starting baseline. Round 3 changes are documented in [`docs/ROUND3_CHANGELOG.md`](docs/ROUND3_CHANGELOG.md). Earlier code is not represented as newly written Round 3 work.
 
-- Single-request intake with original source text retained.
-- Extraction of deliverables, explicit requirements, features, platforms, dates, budget references, target-audience mentions and responsibilities.
-- Confirmed / Unclear / Missing requirement cards with source phrases for confirmed and unclear items.
-- Vague phrase detection (for example: modern, simple, quickly, ASAP, secure and scalable), linked to structured clarification decisions where appropriate.
-- Missing-decision catalogue with High / Medium / Low priority.
-- Requirement completeness map (coverage indicator, not an approval score).
-- Proposed dependency map between unresolved decisions.
-- Clarification workflow: save a draft answer or explicitly mark an answer as received from the client; confirmed decisions can be reopened if the client changes an answer.
-- Adaptive question list: client-confirmed answers close the linked clarification; draft answers remain open.
-- Editable project brief, read-only status checklist, copy actions and Markdown export. Export first saves current brief edits so downloaded content is not stale.
-- SQLite persistence for recent analysis sessions, scoped to a random browser workspace token so one browser's saved requests are not listed to another browser.
-- Optional Gemini enhancement. The product works without an API key using its local evidence-first engine.
+## Fit with the assigned CodeAstra BriefReady challenge
 
-## Technology
+The Round 1 proposal identifies the organiser's **BriefReady** challenge: convert a pasted project request into a clear, editable brief without presenting assumptions as facts. BriefMind stays within that outcome:
 
-- Python 3.11+
-- FastAPI + Pydantic
-- SQLite
-- HTML, CSS and JavaScript frontend (no frontend build step or external JS framework required)
-- Optional Gemini API via REST
+- The user pastes one project request; the original wording is preserved.
+- Explicit requirements are separated from ambiguous wording and missing decisions.
+- Confirmed and unclear extractions are tied to phrases from the request; absence-based decisions are labelled as missing, not quoted as facts.
+- The user clarifies gaps, keeps draft answers separate from client-confirmed answers and edits the resulting brief.
+- The output remains a reviewable project brief and client questions. It is not an unrelated project-management suite or automated client-messaging product.
 
-The Round 1 plan proposed React/TypeScript. For the Round 2 solo MVP, the client was implemented as a lightweight dependency-free web interface served by FastAPI. This avoids a separate frontend build/deployment and keeps the core judge workflow in one deployable service. The backend remains Python/FastAPI as planned.
+## The exact three Round 3 commitments
+
+### 1. Dependency-aware clarification
+
+- Decision prerequisites can be inspected and edited.
+- Each open decision shows whether it is ready or waiting for prerequisites.
+- A decision becomes ready only when every prerequisite is explicitly client-confirmed; a draft answer does not unlock downstream questions.
+- The graph rejects self-links, unknown decision IDs and dependency cycles.
+- Custom dependency changes are saved with before/after history.
+
+### 2. Adaptive clarification
+
+- The question queue is recalculated after answer, confirmation and reopening actions.
+- Ready questions are ordered ahead of blocked questions, using prerequisite depth and priority.
+- Draft answers remain pending and do not close a gap or unlock dependent questions.
+- Client-confirmed answers close the corresponding gap and may unlock downstream decisions.
+- Reopening a confirmed answer returns the decision to an open state and blocks dependent questions again.
+- Repeated identical answer submissions are idempotent; write operations are serialized within the single application process.
+
+### 3. Scope Change Lens
+
+- Answer revisions record previous and updated values, status, confirmation state and timestamp.
+- Scope snapshots include affected requirement cards, deliverables, unresolved items, brief sections, clarification readiness and downstream decisions.
+- The interface shows before/after values and the resulting scope impact.
+- Dependency-model edits have their own before/after history.
+- Markdown export includes current dependencies and both answer and dependency histories.
+
+## Complete workflow
+
+1. Paste a project request (12–12,000 characters) and analyse it.
+2. Review preserved source wording and evidence-linked requirement classifications.
+3. Inspect and edit prerequisite links where useful.
+4. Save an answer as a draft until the client has actually confirmed it.
+5. Review the updated question queue, readiness states and Scope Change Lens.
+6. Edit the project brief, save and export Markdown.
+7. Reopen a confirmed decision when the client changes it; dependent questions update again.
+
+## Round 2 features carried forward
+
+- Single request intake and original wording preservation.
+- Requirement DNA: Confirmed / Unclear / Missing with source evidence and reasons.
+- Vague-term detection and linked clarification decisions.
+- Missing-decision catalogue with High / Medium / Low priorities.
+- Completeness map across project scope areas.
+- Clarification queue with draft/client-confirmed distinction.
+- Editable project brief and deliverables checklist.
+- Copyable brief and client questions; Markdown export.
+- Recent SQLite analyses scoped by a random browser workspace token.
+
+## Additional reliability and scope fixes
+
+- Usability/accessibility, security/data-protection and reliability/scale are structured answerable decisions. Vague words such as “simple”, “secure”, “robust” and “scalable” do not become orphan questions.
+- Explicit measurable criteria close the corresponding gap rather than creating a duplicate decision.
+- Brief edits are preserved when answers recalculate generated content.
+- Invalid dependency graphs and invalid user input return controlled errors.
+- Each API test uses a separate temporary SQLite database.
+
+## Technology and architecture
+
+- **Frontend:** HTML5, CSS3 and vanilla JavaScript.
+- **Backend:** Python 3.11+, FastAPI and Uvicorn.
+- **Validation:** Pydantic.
+- **Persistence:** SQLite.
+- **Analysis:** deterministic, evidence-first Python rules engine.
+- **Optional AI adapter:** Gemini REST API, only when a server-side key is configured and the user opts in. Suggestions are advisory-only and never enter Confirmed Requirement DNA.
+- **Testing:** pytest, FastAPI TestClient, Node JavaScript syntax check and Python compile check.
+- **Hosting configuration:** Render Blueprint (`render.yaml`).
+
+The frontend and API are served by one FastAPI service. No hosted AI model is required for the core workflow. No custom-trained machine-learning model is included or claimed.
 
 ## Run locally
 
@@ -36,7 +93,10 @@ The Round 1 plan proposed React/TypeScript. For the Round 2 solo MVP, the client
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
+python -m pytest -q
+node --check frontend/app.js
+python -m compileall -q backend
 uvicorn backend.app.main:app --reload
 ```
 
@@ -45,71 +105,82 @@ uvicorn backend.app.main:app --reload
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn backend.app.main:app --reload
-```
-
-Open **http://127.0.0.1:8000**. API health is at `/api/health`; interactive API documentation is at `/docs`.
-
-## Optional Gemini enhancement
-
-The application works without a key. To enable a Gemini-assisted structured analysis pass:
-
-1. Copy `.env.example` to `.env`.
-2. Add your `GEMINI_API_KEY`.
-3. Optionally set `GEMINI_MODEL` (default: `gemini-3.1-flash-lite`).
-4. Restart the server. `python-dotenv` loads the `.env` file automatically.
-
-The Gemini adapter is optional and server-side only. Its non-missing suggestions are merged only when the model returns a source phrase that appears in the original request. The application retains local analysis if the provider is unavailable or returns invalid data. The selected model and actual provider usage must be disclosed in the event submission if enabled.
-
-## Data and privacy notes
-
-- Project sessions are stored in SQLite (`backend/briefmind.db` by default). Set `BRIEFMIND_DB_PATH` to a mounted persistent path (for example `/var/data/briefmind.db`) when deploying with persistent storage. API access to a session requires the random workspace token stored in that browser's local storage; the database stores a hash of the token.
-- This workspace token is an isolation measure for the demo, not full user authentication. Do not use it for confidential or production client documents.
-- Do not paste secrets, passwords or unnecessary personal information into requests.
-- Keep API keys server-side. Never commit `.env` or credentials.
-- Draft answers are not automatically client-confirmed. The user must explicitly check the confirmation control.
-- The dependency map is presented as a proposed relationship, not a fact about the project.
-- For public deployment, configure persistent storage if sessions must survive instance replacement. The free Render filesystem may be ephemeral; use a persistent disk or hosted database for durable storage.
-
-## Deployment (Render)
-
-A `render.yaml` Blueprint is included. Push this folder to a GitHub repository, create a Render Blueprint from that repository, and deploy the `briefmind` service. After deployment, test `/api/health`, paste at least two sample requests, answer a clarification, edit the brief and test the export link. To enable the optional LLM pass, add `GEMINI_API_KEY` under the service's Environment settings; never put the key in source code. Set persistent storage or an external database if durable history is required. See the [Render Blueprint documentation](https://render.com/docs/blueprint-spec) for the current service configuration format.
-
-The developer account owner must connect GitHub and authorise hosting. No account credentials are included in this project.
-
-## Round 2 judge walkthrough
-
-1. Open the deployed homepage.
-2. Paste: `Build a modern website for my fitness studio quickly. It should help customers learn about classes and contact us.`
-3. Select **Analyse request**.
-4. Confirm the result shows `Website` as explicit, `modern` and `quickly` as unclear, and missing details such as pages, features, content ownership, deadline and acceptance criteria.
-5. Open **Clarification**. Save one answer as a draft and see that it remains pending. Save another with the client-confirmed checkbox and confirm that the linked open decision closes.
-6. Open **Project brief**. Verify that unresolved details remain `To be confirmed`, edit the overview/title, save, copy or export the Markdown brief.
-7. Return to Overview and inspect the source phrases and dependency map.
-
-## API endpoints
-
-- `GET /api/health` (public health check)
-- `POST /api/analyze` (requires `X-Workspace-Token`)
-- `GET /api/sessions` (requires `X-Workspace-Token`)
-- `GET /api/sessions/{id}` (requires `X-Workspace-Token`)
-- `POST /api/sessions/{id}/answers` (requires `X-Workspace-Token`)
-- `PUT /api/sessions/{id}/brief` (requires `X-Workspace-Token`)
-- `DELETE /api/sessions/{id}` (requires `X-Workspace-Token`)
-- `GET /api/sessions/{id}/export` (requires `X-Workspace-Token`)
-
-## Testing
-
-```bash
-pip install pytest
+pip install -r requirements-dev.txt
 python -m pytest -q
 node --check frontend/app.js
 python -m compileall -q backend
+uvicorn backend.app.main:app --reload
 ```
 
-Expected automated result at the time of this package: **20 passed**.
+Open `http://127.0.0.1:8000`. Health check: `/api/health`. Interactive API docs: `/docs`.
 
-## Contribution / AI disclosure
+The Round 3 release candidate identifies itself as version `1.4.0` with `release_stage: codeastra-round3` from `/api/health`. Verify these exact values on the public deployment before submitting; an older deployment must not be represented as the Round 3 build.
 
-This is a solo project. The participant is responsible for the product design, frontend, backend, analysis rules, validation, testing, deployment and documentation. ChatGPT assisted with planning and generating portions of the source implementation. All libraries and any configured Gemini API/model usage should be disclosed accurately in the CodeAstra Round 2 submission. The product code in this repository is created for the CodeAstra build window; verify repository commits and timestamps reflect the actual work.
+## API surface
+
+All session-specific routes require `X-Workspace-Token`. The browser generates and stores a random token in local storage. The database stores its SHA-256 hash. This is workspace isolation for the MVP, not full user authentication.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/health` | Service status, version, release stage and optional-AI status. |
+| POST | `/api/analyze` | Create an analysis session from pasted request text. |
+| GET | `/api/sessions` | List sessions in the current browser workspace. |
+| GET | `/api/sessions/{id}` | Retrieve one owned session. |
+| POST | `/api/sessions/{id}/answers` | Save draft/client-confirmed answer and recalculate workflow. |
+| PUT | `/api/sessions/{id}/dependencies` | Replace and validate prerequisite links. |
+| PUT | `/api/sessions/{id}/brief` | Save user-edited brief fields. |
+| GET | `/api/sessions/{id}/export` | Download Markdown with decision and scope histories. |
+| DELETE | `/api/sessions/{id}` | Delete a session owned by the current workspace. |
+
+## Testing
+
+Latest local verification for this release candidate:
+
+- `python -m pytest -q`: **49 passed**.
+- `node --check frontend/app.js`: passed.
+- `python -m compileall -q backend`: passed.
+
+The tests cover the Round 2 baseline plus dependency editing, cycle rejection, prerequisite readiness, draft-vs-confirmed semantics, dependent-question recalculation, reopening, scope snapshots, transitive downstream impact, full Markdown history export, duplicate/concurrent submissions, user-edited brief preservation, all three Round 2 sample prompts and the Round 3 release identifier. See [`docs/ROUND3_TESTING.md`](docs/ROUND3_TESTING.md).
+
+## Optional Gemini setup
+
+The core system works without a key. To enable optional analysis assistance:
+
+1. Copy `.env.example` to `.env`.
+2. Add `GEMINI_API_KEY`.
+3. Optionally set `GEMINI_MODEL`.
+4. Restart the server.
+
+The key is server-side only. Provider output is advisory. The local test run used the deterministic engine with no Gemini key configured. Actual provider configuration and use must be disclosed truthfully.
+
+## Data, privacy and hosting limits
+
+- SQLite sessions are stored at `backend/briefmind.db` by default. Set `BRIEFMIND_DB_PATH` to a mounted persistent path where the host offers one.
+- The current Render Free configuration does not include a persistent disk. Data on the ephemeral filesystem is not guaranteed to survive service replacement or redeployment.
+- Render Free services may sleep after inactivity, which can delay the first request after a quiet period.
+- The workspace token is not account authentication or role-based access control. Do not use this MVP for confidential client documents.
+- Do not paste passwords, API keys or unnecessary personal information into project requests.
+- PDF/DOCX ingestion, external integrations, separate client logins and automated client messaging are not included.
+
+## Deployment
+
+**Do not use GitHub Pages to host the full application.** GitHub Pages serves static files only; it does not execute the FastAPI Python API or SQLite persistence. Use Render or another Python-capable application host for the single-service frontend + API. GitHub Pages may host static documentation only.
+
+`render.yaml` configures one Python web service. Connect the public source repository to Render or create a Blueprint from it. After deployment, verify the homepage and `/api/health`; confirm `version` is `1.4.0` and `release_stage` is `codeastra-round3`. Then complete the signed-out judge journey in [`docs/ROUND3_TESTING.md`](docs/ROUND3_TESTING.md). Do not assume that an older deployment contains this source.
+
+## Judge walkthrough
+
+Follow [`docs/ROUND3_JUDGE_DEMO_SCRIPT.md`](docs/ROUND3_JUDGE_DEMO_SCRIPT.md). It demonstrates all three promised improvements within the original request-to-brief problem.
+
+## CodeAstra submission checks
+
+- Solo participation is allowed; the published team-size range is 1–4.
+- Every participant submits their own Round 3 entry. For a solo entry, submit once personally and describe the role and work truthfully.
+- Use the exact Round 1 registration details. The Round 1 team name is `miramithran30` (lowercase) and the registered email is `miramithran30@gmail.com`.
+- CodeAstra's event page states that Round 3 shortlisted teams must reserve their seat and that the Round 3 participation fee is ₹399 per team. Confirm seat reservation and any applicable payment status.
+- Round 3 submissions close **14 December 2026 at 11:59 PM IST**. All required links and documents must be submitted before the deadline.
+- A shortlisting notice alone is not proof that a seat is reserved. Keep the event's confirmation and payment receipt.
+
+## Contributions and AI disclosure
+
+This is a solo project. The participant is VP Mithramoorthy. The CodeAstra Round 2 repository is the disclosed prior-stage baseline; Round 3 changes are separately recorded. ChatGPT was used as a significant development assistant for planning, code generation/refinement, test creation, debugging support and documentation. The participant is responsible for reviewing, running, testing, understanding and explaining the submitted application. See [`AI_AND_COMPONENT_DISCLOSURE.md`](AI_AND_COMPONENT_DISCLOSURE.md).

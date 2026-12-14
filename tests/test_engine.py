@@ -1,4 +1,4 @@
-from backend.app.engine import analyze_request, apply_answer
+from backend.app.engine import analyze_request, apply_answer, apply_dependency_edges
 
 
 def test_vague_terms_and_missing_fields_are_detected():
@@ -155,3 +155,180 @@ def test_responsibility_and_deadline_sentences_are_not_repeated_as_explicit_requ
     assert "Deliver within 8 weeks." not in explicit
     assert any(x["category"] == "Responsibility" for x in result["items"])
     assert any(x["category"] == "Constraint" for x in result["items"])
+
+
+def _decision_by_key(analysis, key):
+    return next(d for d in analysis["missing_decisions"] if d["key"] == key)
+
+
+def _question_by_decision(analysis, decision_id):
+    return next(q for q in analysis["questions"] if q["decision_id"] == decision_id)
+
+
+def test_dependency_graph_orders_prerequisites_and_marks_blocked_decisions():
+    result = analyze_request("Build a website for my business.")
+    pages = _decision_by_key(result, "pages")
+    features = _decision_by_key(result, "features")
+    acceptance = _decision_by_key(result, "acceptance")
+
+    assert result["dependency_graph"]["is_acyclic"] is True
+    assert {"from": pages["id"], "to": features["id"], "label": "prerequisite", "source": "catalog"} in result["dependency_graph"]["edges"]
+    assert _question_by_decision(result, pages["id"])["ready"] is True
+    assert _question_by_decision(result, features["id"])["ready"] is False
+    assert _question_by_decision(result, features["id"])["blocked_by"] == ["Pages or screens"]
+    assert _question_by_decision(result, acceptance["id"])["blocked_by"] == ["Required functionality", "Pages or screens"]
+    assert _question_by_decision(result, pages["id"])["order"] < _question_by_decision(result, features["id"])["order"]
+
+
+def test_draft_prerequisite_does_not_unblock_but_client_confirmation_does():
+    result = analyze_request("Build a website for my business.")
+    pages = _decision_by_key(result, "pages")
+    features = _decision_by_key(result, "features")
+    acceptance = _decision_by_key(result, "acceptance")
+
+    result = apply_answer(result, pages["id"], "Five pages", False)
+    assert _question_by_decision(result, features["id"])["ready"] is False
+    assert _question_by_decision(result, features["id"])["blocked_by"] == ["Pages or screens"]
+    assert _question_by_decision(result, pages["id"])["status"] == "Draft answer saved — client confirmation pending"
+
+    result = apply_answer(result, pages["id"], "Five pages", True)
+    assert _question_by_decision(result, features["id"])["ready"] is True
+    assert _question_by_decision(result, acceptance["id"])["blocked_by"] == ["Required functionality"]
+    assert "Required functionality" in result["change_log"][0]["scope_diff"]["newly_ready_questions"] or _question_by_decision(result, features["id"])["question"] in result["change_log"][0]["scope_diff"]["newly_ready_questions"]
+
+
+def test_custom_dependency_links_replace_defaults_and_recalculate_question_order():
+    result = analyze_request("Build a website for my business.")
+    audience = _decision_by_key(result, "audience")
+    pages = _decision_by_key(result, "pages")
+    features = _decision_by_key(result, "features")
+
+    result = apply_dependency_edges(result, [
+        {"from": audience["id"], "to": pages["id"]},
+        {"from": pages["id"], "to": features["id"]},
+        {"from": pages["id"], "to": features["id"]},  # duplicate is safely normalised
+    ])
+    assert result["dependency_graph"]["customized"] is True
+    assert len(result["dependency_graph"]["edges"]) == 2
+    assert _question_by_decision(result, pages["id"])["blocked_by"] == ["Target users"]
+    assert _question_by_decision(result, features["id"])["blocked_by"] == ["Pages or screens"]
+    assert _question_by_decision(result, audience["id"])["order"] < _question_by_decision(result, pages["id"])["order"] < _question_by_decision(result, features["id"])["order"]
+
+
+def test_dependency_cycle_is_rejected_without_mutating_existing_graph():
+    result = analyze_request("Build a website for my business.")
+    pages = _decision_by_key(result, "pages")
+    features = _decision_by_key(result, "features")
+    original_edges = result["dependency_graph"]["edges"][:]
+
+    try:
+        apply_dependency_edges(result, [
+            {"from": pages["id"], "to": features["id"]},
+            {"from": features["id"], "to": pages["id"]},
+        ])
+        assert False, "A dependency cycle should have been rejected."
+    except ValueError as exc:
+        assert "cycle" in str(exc).lower()
+    assert result["dependency_graph"]["edges"] == original_edges
+
+
+def test_reopening_a_confirmed_prerequisite_reblocks_downstream_questions():
+    result = analyze_request("Build a website for my business.")
+    pages = _decision_by_key(result, "pages")
+    features = _decision_by_key(result, "features")
+
+    result = apply_answer(result, pages["id"], "Five pages", True)
+    assert _question_by_decision(result, features["id"])["ready"] is True
+
+    result = apply_answer(result, pages["id"], "Need to confirm the pages", False)
+    assert _question_by_decision(result, features["id"])["ready"] is False
+    assert _question_by_decision(result, features["id"])["blocked_by"] == ["Pages or screens"]
+    assert _question_by_decision(result, pages["id"])["ready"] is True
+
+
+def test_scope_change_lens_records_before_after_requirements_deliverables_and_unblocked_questions():
+    result = analyze_request("Build a website for my business.")
+    pages = _decision_by_key(result, "pages")
+    features = _decision_by_key(result, "features")
+    result = apply_answer(result, pages["id"], "Five pages", True)
+
+    event = result["change_log"][0]
+    diff = event["scope_diff"]
+    assert event["previous_status"] == "Missing"
+    assert event["new_status"] == "Confirmed"
+    assert diff["before"]["requirements"] != diff["after"]["requirements"]
+    assert diff["before"]["deliverables"] != diff["after"]["deliverables"]
+    assert "Requirement cards" in diff["affected_areas"]
+    assert "Deliverables checklist" in diff["affected_areas"]
+    assert "Project brief" in diff["affected_areas"]
+    assert _question_by_decision(result, features["id"])["question"] in diff["newly_ready_questions"]
+    assert set(diff["downstream_decisions"]) == {
+        "Definition of done", "Required functionality", "Content and assets",
+        "Timeline and milestones", "External integrations", "Responsibilities and approvals",
+        "Usability and accessibility expectations"
+    }
+    assert diff["impact_summary"]
+
+
+def test_duplicate_answer_is_idempotent_and_does_not_create_a_second_revision():
+    result = analyze_request("Build a website for my business.")
+    pages = _decision_by_key(result, "pages")
+    result = apply_answer(result, pages["id"], "Five pages", True)
+    first_log = result["change_log"][:]
+    result = apply_answer(result, pages["id"], "Five pages", True)
+    assert result["change_log"] == first_log
+    assert len(result["change_log"]) == 1
+
+
+def test_vague_security_usability_reliability_terms_link_to_saveable_decisions():
+    text = "Build a simple, secure, robust and scalable website for customers with seamless integrations."
+    result = analyze_request(text)
+    missing_by_key = {decision["key"]: decision for decision in result["missing_decisions"]}
+    vague_by_term = {item["term"]: item for item in result["vague_terms"]}
+
+    expected = {
+        "simple": "usability",
+        "secure": "security",
+        "robust": "reliability",
+        "scalable": "reliability",
+    }
+    for term, decision_key in expected.items():
+        assert term in vague_by_term
+        assert decision_key in missing_by_key
+        assert vague_by_term[term]["linked_decision"]["id"] == missing_by_key[decision_key]["id"]
+        assert vague_by_term[term]["linked_decision"]["status"] == "open"
+    # Explicitly naming integrations closes that decision, so the vague word links to a covered topic.
+    assert vague_by_term["seamless"]["linked_decision"]["status"] == "covered"
+
+    valid_decision_ids = {decision["id"] for decision in result["missing_decisions"]}
+    assert all(question["decision_id"] in valid_decision_ids for question in result["questions"])
+
+
+def test_explicit_usability_security_and_reliability_criteria_close_their_gaps():
+    text = (
+        "Build a secure and robust website for customers with defined usability requirements and WCAG accessibility standards. "
+        "Include encryption, MFA and role-based access security requirements. "
+        "Meet 99.9% uptime and support 200 concurrent users."
+    )
+    result = analyze_request(text)
+    missing_keys = {decision["key"] for decision in result["missing_decisions"]}
+    completeness = {item["name"]: item["complete"] for item in result["completeness"]}
+
+    assert "usability" not in missing_keys
+    assert "security" not in missing_keys
+    assert "reliability" not in missing_keys
+    assert completeness["Usability"] is True
+    assert completeness["Security"] is True
+    assert completeness["Reliability"] is True
+
+    vague_by_term = {item["term"]: item for item in result["vague_terms"]}
+    assert vague_by_term["secure"]["linked_decision"]["status"] == "covered"
+    assert vague_by_term["robust"]["linked_decision"]["status"] == "covered"
+
+
+
+def test_integrations_coverage_is_false_when_absent_and_true_when_explicit():
+    absent = analyze_request("Build an online store with product listings and order tracking.")
+    assert next(x for x in absent["completeness"] if x["name"] == "Integrations")["complete"] is False
+    explicit = analyze_request("Build an online store and integrate Stripe for online payments.")
+    assert next(x for x in explicit["completeness"] if x["name"] == "Integrations")["complete"] is True

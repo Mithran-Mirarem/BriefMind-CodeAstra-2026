@@ -1,0 +1,211 @@
+{
+  "project": "BriefMind - CodeAstra India 2026 Round 3",
+  "release_version": "1.4.0",
+  "release_stage": "codeastra-round3",
+  "snapshot_created_utc": "2026-12-14T08:27:45.802856+00:00",
+  "status": "Local Round 3 release candidate; not yet pushed to a verified public repository or deployed.",
+  "participant": {
+    "team_name_round1": "miramithran30",
+    "participant": "VP Mithramoorthy",
+    "participation": "individual / solo"
+  },
+  "verification": {
+    "pytest": "49 passed; locally executed on 14 December 2026.",
+    "frontend": "node --check frontend/app.js passed.",
+    "backend": "python -m compileall -q backend passed.",
+    "health": "version 1.4.0; release_stage codeastra-round3; round3_workflow true.",
+    "api_smoke": "Three sample requests analysed and exported successfully using FastAPI TestClient.",
+    "browser_ui": "Headless Chromium navigation was blocked by the environment; signed-out verification of the deployed release remains required."
+  },
+  "round3_commitments": [
+    "Dependency-aware clarification",
+    "Adaptive clarification",
+    "Scope Change Lens"
+  ],
+  "excluded": [
+    "SQLite database files and sidecars",
+    "Python bytecode and caches",
+    "pytest caches",
+    "environment secrets",
+    "Git metadata",
+    "unrelated eligibility correspondence"
+  ],
+  "manifest_note": "Hashes cover project files listed below; BUILD_MANIFEST.json is intentionally not self-hashed.",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "sha256": "19f6484d2d4fb8aceb822bc7833c24b711c2646dc7ca3a2f899c877c6d434409",
+      "bytes": 111
+    },
+    {
+      "path": ".env.example",
+      "sha256": "ca61533c0ae9a17961a7a5d64e7a4b034fd90ccf309c6eb53e5d5cefa3c5da16",
+      "bytes": 154
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "5bbd183c5e4f1e99e72a7ecfb8399b2972974ab495c90f5fed65417e05bdfd87",
+      "bytes": 123
+    },
+    {
+      "path": "AI_AND_COMPONENT_DISCLOSURE.md",
+      "sha256": "e59a37377653d265d20018c722dee439f1d8bd88fadfa48fa8303d132c4b91be",
+      "bytes": 3172
+    },
+    {
+      "path": "Dockerfile",
+      "sha256": "4e70b972c39230588332f0589b54547aca5c2f9da1a3fbf8c4911560edec3e0c",
+      "bytes": 278
+    },
+    {
+      "path": "README.md",
+      "sha256": "bb71557b9f2b1e994ef24bba37bd5ee0c74e6b5b2ef0ded6577bf9bc54566496",
+      "bytes": 11866
+    },
+    {
+      "path": "backend/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "backend/app/ai_provider.py",
+      "sha256": "dd254c747f6a92ebe1ba0f68a4d86eb8c1850fc0300240b6fe84f5f351652fdc",
+      "bytes": 2918
+    },
+    {
+      "path": "backend/app/engine.py",
+      "sha256": "be53eba682f3a8426562f0e4c908807d1ed910a8c4634b0029cce3c0f48a0c36",
+      "bytes": 50445
+    },
+    {
+      "path": "backend/app/main.py",
+      "sha256": "a39eed81c75072e81fd3aae0cfe02af4871bf719e49ea1c54b091a19a8a1685b",
+      "bytes": 16361
+    },
+    {
+      "path": "backend/app/storage.py",
+      "sha256": "bd93fa79f2aaca9e52b41e7099cb0353088914506cdced5e16f6b3491e9b4942",
+      "bytes": 3965
+    },
+    {
+      "path": "docs/JUDGE_DEMO_SCRIPT.md",
+      "sha256": "c3df037ed7d4d564afac330a9bf8d61f95f74beee2f1a69905a5c98627e310df",
+      "bytes": 2982
+    },
+    {
+      "path": "docs/PRE_SUBMISSION_RISK_AUDIT.md",
+      "sha256": "8865673dccfe5a2bea04b7c41e058e8b3c88e47558c32e47cf1b2fd7cf538c1c",
+      "bytes": 8751
+    },
+    {
+      "path": "docs/PRODUCT_ROADMAP.md",
+      "sha256": "d6952045f766efd70b38d18f8a3e1338d66e14951d986bf803f0ce33011ee129",
+      "bytes": 2365
+    },
+    {
+      "path": "docs/ROUND2_FIXES.md",
+      "sha256": "a312d09705a4f27ade87e8e7f475970cb075af1de85680912845fe36ebf06279",
+      "bytes": 4089
+    },
+    {
+      "path": "docs/ROUND2_IMPLEMENTATION_REPORT.md",
+      "sha256": "f9a0729ec6394ce20f275a02a3c260a5b5a36cc946e63dc4b4790c1ba72bafbe",
+      "bytes": 7551
+    },
+    {
+      "path": "docs/ROUND3_CHANGELOG.md",
+      "sha256": "ac54a7d37bba49358c70f540d30c9836d52b9783732642477043e563fbbe5d35",
+      "bytes": 5592
+    },
+    {
+      "path": "docs/ROUND3_JUDGE_DEMO_SCRIPT.md",
+      "sha256": "db491d6115dd31029e4f0811977cb8964854d730bf7da943ac1923ab31c25caa",
+      "bytes": 3651
+    },
+    {
+      "path": "docs/ROUND3_TESTING.md",
+      "sha256": "78ca11b4b3e639d48d2ed19842661c8fd75e69e451d891622f36a0e68bbe90da",
+      "bytes": 5834
+    },
+    {
+      "path": "examples/README.md",
+      "sha256": "b5d822af1e20de460cef08410ea6afa88334c2dcb1f8134eeec8ef262670598b",
+      "bytes": 549
+    },
+    {
+      "path": "examples/college_facility_initial_analysis.md",
+      "sha256": "4e568a217ebca360c675cd3469c6b8bed96e4d21ef54eb89175f2d07264df69b",
+      "bytes": 3504
+    },
+    {
+      "path": "examples/fitness_studio_initial_analysis.md",
+      "sha256": "bf72d3f7e002450ed383ccbf564dc28c50efcb700e0b51f290ca2527f4bb608d",
+      "bytes": 3645
+    },
+    {
+      "path": "examples/handmade_store_initial_analysis.md",
+      "sha256": "1ebf3a19b9804ab5d3dcefcfd7311830dba1c5e87c765229b3342cb4704663f8",
+      "bytes": 4233
+    },
+    {
+      "path": "examples/round3_synthetic_scope_change_demo.md",
+      "sha256": "ab9cedc58cf2958480d02d90144791929c2f8b84d59f756307a1317e99efc53e",
+      "bytes": 21516
+    },
+    {
+      "path": "frontend/app.js",
+      "sha256": "22616f2947452d7fd97cc5e14439b82faab76e918b51296ad18e1a937fc902a3",
+      "bytes": 34686
+    },
+    {
+      "path": "frontend/index.html",
+      "sha256": "8edf66cd6fd7b3b701683b9070287e585e4b3479e53d5e303f570cc784d39cae",
+      "bytes": 16046
+    },
+    {
+      "path": "frontend/styles.css",
+      "sha256": "54392f9d3d18c9279efd6b3822de45398aa35ef50cacf5331f50627074c54153",
+      "bytes": 34343
+    },
+    {
+      "path": "render.yaml",
+      "sha256": "aefb8081e96ff7f7be5b50e84894f35f0b6f0e98f56d8a87bf2ffcd082d92269",
+      "bytes": 363
+    },
+    {
+      "path": "requirements-dev.txt",
+      "sha256": "8636f9ab1a075be9f3039e2a6471837259c4f36b625bcaf7a3d9a1edd2419c6d",
+      "bytes": 34
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "3a313586480e22a604ed3f425892444ef48fef1ffaf394694e458bf0cd2b0c01",
+      "bytes": 109
+    },
+    {
+      "path": "run_mac_linux.sh",
+      "sha256": "2f02c2447c19e1f78797e9cf0b7e052d45e592cf116393a3165adb5e910b4600",
+      "bytes": 260
+    },
+    {
+      "path": "run_windows.bat",
+      "sha256": "fc73bf036d0e7460a04259b016f8ec09e7c4ed74871d58f13bacd68f590a4afe",
+      "bytes": 235
+    },
+    {
+      "path": "tests/test_api.py",
+      "sha256": "0966579b2b86440f75bf7d705c0bb4cfa8d0b4cd0738afa0c5a81ddd35974801",
+      "bytes": 26949
+    },
+    {
+      "path": "tests/test_engine.py",
+      "sha256": "79b2e8439cc9c8b37d66695f38889426fad372e99a4a51cce16186ff242a1f79",
+      "bytes": 19189
+    }
+  ]
+}

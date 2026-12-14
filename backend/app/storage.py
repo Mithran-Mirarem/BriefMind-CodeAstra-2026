@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json, sqlite3, uuid, os
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -9,14 +10,25 @@ DB_PATH = Path(os.getenv("BRIEFMIND_DB_PATH", str(DEFAULT_DB_PATH))).expanduser(
 
 def now(): return datetime.now(timezone.utc).isoformat()
 
+@contextmanager
 def connect():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    con=sqlite3.connect(DB_PATH)
+    con=sqlite3.connect(DB_PATH, timeout=15.0)
     con.row_factory=sqlite3.Row
-    return con
+    con.execute("PRAGMA busy_timeout=15000")
+    try:
+        yield con
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
 
 def init_db():
     with connect() as con:
+        con.execute("PRAGMA journal_mode=WAL")
+        con.execute("PRAGMA synchronous=NORMAL")
         con.execute("""CREATE TABLE IF NOT EXISTS sessions (
             id TEXT PRIMARY KEY, owner_token TEXT NOT NULL,
             created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
